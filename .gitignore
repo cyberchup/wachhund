@@ -7,3 +7,7 @@ __pycache__/
 .venv/
 venv/
 .idea/
+
+# Local secrets
+.env
+.env.*
