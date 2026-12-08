@@ -36,7 +36,11 @@ UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 SAMPLE_TYPES = {".json": {"json"}, ".jsonl": {"jsonl", "ndjson"}}
 PLATFORMS = {"elastic", "defender-xdr", "sentinel", "cortex-xdr", "sentinelone"}
 PRODUCT_FOLDERS = {"windows", "linux", "macos"}
-ART_URL = "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/{0}/{0}.yaml"
+# Atomic Red Team is read at a fixed commit, so a change upstream can't change or break a CI
+# run on its own. Move it forward (git ls-remote https://github.com/redcanaryco/atomic-red-team
+# refs/heads/master) when a rule needs a newer atomic, or to pick up renames.
+ART_REF = "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"  # master on 2026-12-08
+ART_URL = "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/" + ART_REF + "/atomics/{0}/{0}.yaml"
 # What a `type: manual` simulation entry needs besides name and technique (CONVENTIONS.md, section 4).
 MANUAL_KEYS = {"reason": "why no Atomic Red Team test fits", "steps": "how to produce the events in hauslab"}
 
@@ -156,7 +160,10 @@ def verify_atomic(technique: str, guid: str, name: Any, atomics: dict) -> list[s
     if tests is None:
         return [f"simulation: Atomic Red Team has no atomics/{technique}/ (renumbered in ATT&CK v19?)"]
     if guid not in tests:
-        return [f"simulation: atomic_guid {guid} is not in atomics/{technique}/{technique}.yaml"]
+        return [
+            f"simulation: atomic_guid {guid} is not in atomics/{technique}/{technique}.yaml"
+            f" at ART_REF {ART_REF[:7]} (newer atomic? move ART_REF in tests/check_rules.py)"
+        ]
     if tests[guid] != name:
         return [f"simulation: name should be {tests[guid]!r} (the atomic's name)"]
     return []
